@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block title %}Search{% endblock %}
+{% block body_class %}template-searchresults{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+
+    <header class="mb-8">
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">
+            Archive Search
+        </p>
+        <h1 class="mt-1 font-serif text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Search The Daily Lens
+        </h1>
+        <p class="mt-2 text-sm text-slate-600">
+            Search headlines, summaries, article content, authors, and categories.
+        </p>
+
+        <form action="{% url 'search' %}" method="get" class="mt-5 flex flex-col gap-3 sm:flex-row">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input
+                    type="search"
+                    name="query"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="Try 'Artificial Intelligence', 'Cricket', or an author name..."
+                    aria-label="Search query"
+                    class="w-full rounded-xl border border-stone-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                />
+            </div>
+            <button
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition"
+            >
+                <span>Search</span>
+            </button>
+        </form>
+    </header>
+
+    {% if search_query %}
+        <p class="mb-6 text-sm text-slate-600">
+            Showing results for <span class="font-semibold text-slate-900">"{{ search_query }}"</span>
+            ({{ search_results.paginator.count }} found)
+        </p>
+    {% endif %}
+
+    {% if search_results %}
+        <div class="space-y-4">
+            {% for article in search_results %}
+                <article class="group flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center">
+                    {% if article.cover_image %}
+                        <a href="{% pageurl article %}" class="block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:w-48">
+                            {% image article.cover_image fill-480x300 as thumb %}
+                            <img
+                                src="{{ thumb.url }}"
+                                alt="{{ article.cover_image.title }}"
+                                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            />
+                        </a>
+                    {% endif %}
+
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                            {% if article.category %}
+                                <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-blue-700">
+                                    {{ article.category.name }}
+                                </span>
+                            {% endif %}
+                            <span class="text-slate-500">
+                                {{ article.get_parent.title }}
+                            </span>
+                        </div>
+
+                        <h2 class="mt-2 font-serif text-xl font-bold text-slate-900 group-hover:text-blue-700 transition">
+                            <a href="{% pageurl article %}">{{ article.title }}</a>
+                        </h2>
+
+                        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+                            {{ article.introduction }}
+                        </p>
+
+                        <div class="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                            {% if article.author %}
+                                <span class="font-medium text-slate-700">{{ article.author.name }}</span>
+                            {% endif %}
+                            {% if article.first_published_at %}
+                                <span>{{ article.first_published_at|date:"M j, Y" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if search_results.has_previous or search_results.has_next %}
+            <div class="mt-8 flex items-center justify-between border-t border-stone-200 pt-6 text-sm font-medium">
+                {% if search_results.has_previous %}
+                    <a
+                        href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-4 py-2 text-slate-700 hover:bg-stone-50"
+                    >
+                        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                        <span>Previous</span>
+                    </a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+
+                {% if search_results.has_next %}
+                    <a
+                        href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-4 py-2 text-slate-700 hover:bg-stone-50"
+                    >
+                        <span>Next</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    {% elif search_query %}
+        <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
+            <i data-lucide="file-search" class="mx-auto h-8 w-8 text-slate-400"></i>
+            <p class="mt-3 text-base font-semibold text-slate-800">No articles matched "{{ search_query }}"</p>
+            <p class="mt-1 text-sm text-slate-500">Try a broader keyword such as "AI", "Cricket", or "model".</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

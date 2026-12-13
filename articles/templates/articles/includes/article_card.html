@@ -1,0 +1,69 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+
+<article class="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <a href="{% pageurl article %}" class="block aspect-[16/10] overflow-hidden bg-stone-100">
+        {% if article.cover_image %}
+            {% image article.cover_image fill-800x500 as card_img %}
+            <img
+                src="{{ card_img.url }}"
+                alt="{{ article.cover_image.title }}"
+                width="{{ card_img.width }}"
+                height="{{ card_img.height }}"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+        {% else %}
+            <div class="flex h-full w-full items-center justify-center text-slate-400">
+                <i data-lucide="newspaper" class="h-10 w-10"></i>
+            </div>
+        {% endif %}
+    </a>
+
+    <div class="flex flex-1 flex-col p-5">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {% if article.category %}
+                <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                    {{ article.category.name }}
+                </span>
+            {% endif %}
+            <span class="text-slate-500">
+                {{ article.get_parent.title }}
+            </span>
+        </div>
+
+        <h3 class="mt-3 font-serif text-xl font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition">
+            <a href="{% pageurl article %}">
+                {{ article.title }}
+            </a>
+        </h3>
+
+        <p class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
+            {{ article.introduction }}
+        </p>
+
+        <div class="mt-5 flex items-center justify-between border-t border-stone-100 pt-3.5 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                {% if article.author and article.author.photo %}
+                    {% image article.author.photo fill-64x64 as author_avatar %}
+                    <img
+                        src="{{ author_avatar.url }}"
+                        alt="{{ article.author.name }}"
+                        class="h-6 w-6 rounded-full object-cover"
+                    />
+                {% else %}
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-stone-200 text-slate-600">
+                        <i data-lucide="user" class="h-3.5 w-3.5"></i>
+                    </span>
+                {% endif %}
+                <span class="font-medium text-slate-700">
+                    {% if article.author %}{{ article.author.name }}{% else %}Staff Writer{% endif %}
+                </span>
+            </div>
+
+            {% if article.first_published_at %}
+                <time datetime="{{ article.first_published_at|date:'Y-m-d' }}">
+                    {{ article.first_published_at|date:"M j, Y" }}
+                </time>
+            {% endif %}
+        </div>
+    </div>
+</article>

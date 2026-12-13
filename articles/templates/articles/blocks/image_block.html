@@ -1,0 +1,20 @@
+{% load wagtailimages_tags %}
+
+<figure class="my-8">
+    <div class="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+        {% image value.image width-1000 as block_img %}
+        <img
+            src="{{ block_img.url }}"
+            alt="{{ value.caption|default:value.image.title }}"
+            width="{{ block_img.width }}"
+            height="{{ block_img.height }}"
+            class="w-full h-auto object-cover"
+        />
+    </div>
+    {% if value.caption %}
+        <figcaption class="mt-2.5 flex items-center gap-1.5 text-sm text-slate-500">
+            <i data-lucide="camera" class="h-3.5 w-3.5 shrink-0"></i>
+            <span>{{ value.caption }}</span>
+        </figcaption>
+    {% endif %}
+</figure>

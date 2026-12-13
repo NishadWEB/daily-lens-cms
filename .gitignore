@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+daily_lens/settings/local.py
+media/
+static/
+*.sqlite3
+The_Daily_Lens_Architecture_Guide.pdf

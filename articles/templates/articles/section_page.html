@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block body_class %}template-sectionpage{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+    {# Breadcrumb #}
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-medium text-slate-500">
+        <a href="/" class="hover:text-slate-900">Home</a>
+        <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+        <span class="text-slate-900">{{ page.title }}</span>
+    </nav>
+
+    {# Section Header #}
+    <header class="mb-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">
+            News Section
+        </p>
+        <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            {{ page.title }}
+        </h1>
+        {% if page.description %}
+            <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+                {{ page.description }}
+            </p>
+        {% endif %}
+
+        {# Subsections Navigation Pills #}
+        {% if subsections %}
+            <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-5">
+                <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Subsections:
+                </span>
+                {% for subsection in subsections %}
+                    <a
+                        href="{% pageurl subsection %}"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-700 transition"
+                    >
+                        <span>{{ subsection.title }}</span>
+                        <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </header>
+
+    {# Section Articles Grid #}
+    {% if articles %}
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for article in articles %}
+                {% include "articles/includes/article_card.html" with article=article %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center">
+            <p class="text-base font-medium text-slate-700">No published articles in {{ page.title }} yet.</p>
+            <p class="mt-1 text-sm text-slate-500">Create a subsection and publish articles from Wagtail Admin.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

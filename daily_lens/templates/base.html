@@ -1,0 +1,184 @@
+{% load static wagtailcore_tags wagtailuserbar %}
+{% wagtail_site as current_site %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+        {% block title %}{% if page.title %}{{ page.title }}{% else %}The Daily Lens{% endif %}{% endblock %}
+        {% block title_suffix %}{% if current_site and current_site.site_name %} — {{ current_site.site_name }}{% endif %}{% endblock %}
+    </title>
+
+    {% if request.in_preview_panel %}
+    <base target="_blank">
+    {% endif %}
+
+    {# Google Fonts: Newsreader for editorial headlines + Inter for clean UI & reading #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+
+    {# Tailwind CSS Play CDN for clean, modern utility styling without frontend build tooling #}
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        serif: ["Newsreader", "Georgia", "serif"],
+                    },
+                },
+            },
+        };
+    </script>
+
+    {# Lucide icons #}
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/daily_lens.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-h-screen flex flex-col bg-stone-50 text-slate-900 font-sans {% block body_class %}{% endblock %}">
+    {% wagtailuserbar %}
+
+    {# Top Masthead & Dynamic Section Navigation #}
+    <header class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between gap-4">
+                {# Brand logo #}
+                <a href="/" class="flex items-center gap-2.5 group shrink-0">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white transition group-hover:bg-blue-700">
+                        <i data-lucide="aperture" class="h-5 w-5"></i>
+                    </span>
+                    <div class="leading-tight">
+                        <span class="font-serif text-xl font-bold tracking-tight text-slate-900">
+                            The Daily Lens
+                        </span>
+                        <span class="hidden sm:block text-[11px] uppercase tracking-widest text-slate-500">
+                            Independent News
+                        </span>
+                    </div>
+                </a>
+
+                {# Dynamic Navigation built from published SectionPage children of the root HomePage #}
+                <nav aria-label="Primary sections" class="hidden md:flex items-center gap-1">
+                    <a
+                        href="/"
+                        class="rounded-md px-3 py-2 text-sm font-medium transition {% if request.path == '/' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-stone-100 hover:text-slate-900{% endif %}"
+                    >
+                        Home
+                    </a>
+                    {% if current_site and current_site.root_page %}
+                        {% for nav_section in current_site.root_page.get_children.live.in_menu %}
+                            <a
+                                href="{% pageurl nav_section %}"
+                                class="rounded-md px-3 py-2 text-sm font-medium transition {% if nav_section.url and nav_section.url in request.path %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-stone-100 hover:text-slate-900{% endif %}"
+                            >
+                                {{ nav_section.title }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                </nav>
+
+                {# Compact search form + mobile menu toggle #}
+                <div class="flex items-center gap-2">
+                    <form action="{% url 'search' %}" method="get" class="hidden sm:flex items-center">
+                        <div class="relative">
+                            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                            <input
+                                type="search"
+                                name="query"
+                                value="{{ search_query|default:'' }}"
+                                placeholder="Search articles..."
+                                aria-label="Search articles"
+                                class="w-48 lg:w-64 rounded-lg border border-stone-200 bg-stone-50 py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15 transition"
+                            />
+                        </div>
+                    </form>
+
+                    <button
+                        id="mobile-menu-toggle"
+                        type="button"
+                        aria-label="Toggle navigation menu"
+                        class="inline-flex md:hidden items-center justify-center rounded-lg border border-stone-200 p-2 text-slate-700 hover:bg-stone-100"
+                    >
+                        <i data-lucide="menu" class="h-5 w-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            {# Mobile drawer menu #}
+            <div id="mobile-menu" class="hidden border-t border-stone-200 py-3 md:hidden">
+                <form action="{% url 'search' %}" method="get" class="mb-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                        <input
+                            type="search"
+                            name="query"
+                            value="{{ search_query|default:'' }}"
+                            placeholder="Search articles..."
+                            aria-label="Search articles"
+                            class="w-full rounded-lg border border-stone-200 bg-stone-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+                        />
+                    </div>
+                </form>
+                <div class="flex flex-col gap-1">
+                    <a href="/" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100">
+                        Home
+                    </a>
+                    {% if current_site and current_site.root_page %}
+                        {% for nav_section in current_site.root_page.get_children.live.in_menu %}
+                            <a href="{% pageurl nav_section %}" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100">
+                                {{ nav_section.title }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# Main page content #}
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    {# Footer #}
+    <footer class="mt-16 border-t border-stone-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-white">
+                            <i data-lucide="aperture" class="h-4 w-4"></i>
+                        </span>
+                        <span class="font-serif text-lg font-bold text-slate-900">The Daily Lens</span>
+                    </div>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Built with Django, Wagtail CMS, and PostgreSQL.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-5 text-sm text-slate-600">
+                    <a href="/" class="hover:text-slate-900">Home</a>
+                    {% if current_site and current_site.root_page %}
+                        {% for nav_section in current_site.root_page.get_children.live.in_menu %}
+                            <a href="{% pageurl nav_section %}" class="hover:text-slate-900">
+                                {{ nav_section.title }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                    <a href="{% url 'search' %}" class="hover:text-slate-900">Search</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="text/javascript" src="{% static 'js/daily_lens.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

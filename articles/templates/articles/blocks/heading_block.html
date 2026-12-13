@@ -1,0 +1,9 @@
+{% if value.level == "h3" %}
+    <h3 class="mt-8 mb-3 font-serif text-2xl font-semibold tracking-tight text-slate-900">
+        {{ value.heading_text }}
+    </h3>
+{% else %}
+    <h2 class="mt-10 mb-4 font-serif text-3xl font-bold tracking-tight text-slate-900">
+        {{ value.heading_text }}
+    </h2>
+{% endif %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block body_class %}template-subsectionpage{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+    {# Breadcrumb: Home -> Section -> Subsection #}
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-medium text-slate-500">
+        <a href="/" class="hover:text-slate-900">Home</a>
+        <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+        <a href="{% pageurl parent_section %}" class="hover:text-slate-900">{{ parent_section.title }}</a>
+        <i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+        <span class="text-slate-900">{{ page.title }}</span>
+    </nav>
+
+    {# Subsection Header #}
+    <header class="mb-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">
+            {{ parent_section.title }}
+        </p>
+        <h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            {{ page.title }}
+        </h1>
+        {% if page.description %}
+            <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+                {{ page.description }}
+            </p>
+        {% endif %}
+
+        {% if sibling_subsections %}
+            <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-5">
+                <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    In {{ parent_section.title }}:
+                </span>
+                {% for sub in sibling_subsections %}
+                    <a
+                        href="{% pageurl sub %}"
+                        class="rounded-full px-3.5 py-1.5 text-sm font-medium transition {% if sub.id == page.id %}bg-slate-900 text-white{% else %}border border-stone-200 bg-stone-50 text-slate-700 hover:border-slate-300 hover:text-slate-900{% endif %}"
+                    >
+                        {{ sub.title }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </header>
+
+    {# Subsection Articles Grid #}
+    {% if articles %}
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for article in articles %}
+                {% include "articles/includes/article_card.html" with article=article %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center">
+            <p class="text-base font-medium text-slate-700">No published articles in {{ page.title }} yet.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

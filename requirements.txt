@@ -1,0 +1,4 @@
+Django>=5.2,<6.0
+wagtail>=8.1,<8.2
+psycopg2-binary>=2.9
+python-dotenv==1.2.4
